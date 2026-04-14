@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Systeme d'Evaluation de Pret Bancaire</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 50%, #f0fdf4 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            padding: 18px 40px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #2e8657, #6c0277);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .header p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .model-info {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            font-weight: 500;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 24px 60px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: box-shadow 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2e8657;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .dot {
+            width: 8px;
+            height: 8px;
+            background: #2e8657;
+            border-radius: 50%;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+            letter-spacing: 0.3px;
+        }
+
+        select,
+        input[type="number"] {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%232e8657' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        select:focus,
+        input[type="number"]:focus {
+            border-color: #2e8657;
+            box-shadow: 0 0 0 3px rgba(46, 134, 87, 0.1);
+            background: white;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button {
+            opacity: 0.5;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2e8657, #3ba36e);
+            color: white;
+            box-shadow: 0 4px 14px rgba(46, 134, 87, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 134, 87, 0.35);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .result-card.approved {
+            border: 2px solid #22c55e;
+        }
+
+        .result-card.rejected {
+            border: 2px solid #ef4444;
+        }
+
+        .result-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+        }
+
+        .approved .result-icon {
+            background: #f0fdf4;
+            color: #16a34a;
+        }
+
+        .rejected .result-icon {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .result-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .approved .result-title {
+            color: #16a34a;
+        }
+
+        .rejected .result-title {
+            color: #dc2626;
+        }
+
+        .result-subtitle {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 28px;
+        }
+
+        .probabilities {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .prob-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 28px;
+            min-width: 160px;
+        }
+
+        .prob-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .prob-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .prob-value.green {
+            color: #16a34a;
+        }
+
+        .prob-value.red {
+            color: #dc2626;
+        }
+
+        .btn-reset {
+            background: white;
+            border: 1px solid #2e8657;
+            color: #2e8657;
+            margin-top: 24px;
+            width: auto;
+            padding: 12px 32px;
+            display: inline-block;
+        }
+
+        .btn-reset:hover {
+            background: #f0fdf4;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .probabilities {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .container {
+                padding: 0 16px 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="header-icon">&#127974;</div>
+        <div>
+            <h1>Systeme d'Evaluation de Pret</h1>
+            <p>Prediction d'eligibilite au credit bancaire</p>
+        </div>
+        <div class="model-info">
+            <span class="badge">Logistic Regression</span>
+            <span class="badge">Accuracy: 78.9%</span>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Form -->
+        <div id="form-section">
+            <div class="card">
+                <div class="card-title">
+                    <div class="dot"></div>Informations personnelles
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Genre</label>
+                        <select id="gender">
+                            <option value="Male">Homme</option>
+                            <option value="Female">Femme</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Situation matrimoniale</label>
+                        <select id="married">
+                            <option value="Yes">Marie(e)</option>
+                            <option value="No">Celibataire</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Personnes a charge</label>
+                        <select id="dependents">
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3+">3+</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Niveau d'education</label>
+                        <select id="education">
+                            <option value="Graduate">Diplome</option>
+                            <option value="Not Graduate">Non diplome</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Travailleur independant</label>
+                        <select id="self_employed">
+                            <option value="No">Non</option>
+                            <option value="Yes">Oui</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Zone du bien immobilier</label>
+                        <select id="property_area">
+                            <option value="Urban">Urbaine</option>
+                            <option value="Semiurban">Semi-urbaine</option>
+                            <option value="Rural">Rurale</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <div class="dot"></div>Informations financieres
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Revenu du demandeur (mensuel)</label>
+                        <input type="number" id="applicant_income" placeholder="Ex: 5000" min="0" value="5000">
+                    </div>
+                    <div class="form-group">
+                        <label>Revenu du co-demandeur (mensuel)</label>
+                        <input type="number" id="coapplicant_income" placeholder="Ex: 1500" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Montant du pret (en milliers)</label>
+                        <input type="number" id="loan_amount" placeholder="Ex: 150" min="0" value="150">
+                    </div>
+                    <div class="form-group">
+                        <label>Duree du pret (en mois)</label>
+                        <select id="loan_amount_term">
+                            <option value="360">360 mois (30 ans)</option>
+                            <option value="180">180 mois (15 ans)</option>
+                            <option value="240">240 mois (20 ans)</option>
+                            <option value="300">300 mois (25 ans)</option>
+                            <option value="480">480 mois (40 ans)</option>
+                            <option value="120">120 mois (10 ans)</option>
+                            <option value="60">60 mois (5 ans)</option>
+                            <option value="84">84 mois (7 ans)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="predict-btn" onclick="predict()">
+                <span id="btn-text">Evaluer l'eligibilite</span>
+                <div class="spinner" id="spinner"></div>
+            </button>
+        </div>
+
+        <!-- Result -->
+        <div class="result-section" id="result-section">
+            <div class="result-card" id="result-card">
+                <div class="result-icon" id="result-icon"></div>
+                <div class="result-title" id="result-title"></div>
+                <div class="result-subtitle" id="result-subtitle"></div>
+                <div class="probabilities">
+                    <div class="prob-item">
+                        <div class="prob-label">Probabilite d'approbation</div>
+                        <div class="prob-value green" id="prob-approved">-</div>
+                    </div>
+                    <div class="prob-item">
+                        <div class="prob-label">Probabilite de refus</div>
+                        <div class="prob-value red" id="prob-rejected">-</div>
+                    </div>
+                </div>
+                <button class="btn btn-reset" onclick="resetForm()">Nouvelle evaluation</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        async function predict() {
+            const btn = document.getElementById('predict-btn');
+            const btnText = document.getElementById('btn-text');
+            const spinner = document.getElementById('spinner');
+
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+
+            const data = {
+                gender: document.getElementById('gender').value,
+                married: document.getElementById('married').value,
+                dependents: document.getElementById('dependents').value,
+                education: document.getElementById('education').value,
+                self_employed: document.getElementById('self_employed').value,
+                property_area: document.getElementById('property_area').value,
+                applicant_income: document.getElementById('applicant_income').value,
+                coapplicant_income: document.getElementById('coapplicant_income').value,
+                loan_amount: document.getElementById('loan_amount').value,
+                loan_amount_term: document.getElementById('loan_amount_term').value
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    alert('Erreur: ' + result.error);
+                    btn.disabled = false;
+                    btnText.style.display = 'inline';
+                    spinner.style.display = 'none';
+                    return;
+                }
+
+                showResult(result);
+
+            } catch (err) {
+                alert('Erreur de connexion au serveur');
+                btn.disabled = false;
+                btnText.style.display = 'inline';
+                spinner.style.display = 'none';
+            }
+        }
+
+        function showResult(result) {
+            const card = document.getElementById('result-card');
+            const icon = document.getElementById('result-icon');
+            const title = document.getElementById('result-title');
+            const subtitle = document.getElementById('result-subtitle');
+
+            if (result.eligible) {
+                card.className = 'result-card approved';
+                icon.textContent = '\u2713';
+                title.textContent = 'PRET APPROUVE';
+                subtitle.textContent = 'Le demandeur est eligible pour le credit bancaire.';
+            } else {
+                card.className = 'result-card rejected';
+                icon.textContent = '\u2717';
+                title.textContent = 'PRET REFUSE';
+                subtitle.textContent = 'Le demandeur ne remplit pas les criteres d\'eligibilite.';
+            }
+
+            document.getElementById('prob-approved').textContent = result.proba_approved + '%';
+            document.getElementById('prob-rejected').textContent = result.proba_rejected + '%';
+
+            document.getElementById('form-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'block';
+        }
+
+        function resetForm() {
+            document.getElementById('form-section').style.display = 'block';
+            document.getElementById('result-section').style.display = 'none';
+
+            const btn = document.getElementById('predict-btn');
+            const btnText = document.getElementById('btn-text');
+            const spinner = document.getElementById('spinner');
+            btn.disabled = false;
+            btnText.style.display = 'inline';
+            spinner.style.display = 'none';
+        }
+    </script>
+
+</body>
+
+</html>
